@@ -11,7 +11,7 @@ Sitio corporativo de Colcranes, construido con Astro.
 
 ```sh
 npm install
-npm run dev
+npm run dev -- --background
 ```
 
 ## Producción
@@ -32,6 +32,13 @@ Las imágenes publicadas se encuentran en `public/images`. El archivo resultante
 - Las tarifas se calculan en el navegador y son inspeccionables, aunque no hay controles públicos para editarlas. No son información confidencial.
 - `npm run check:estimator` verifica 288 combinaciones contra una referencia validada. Si existe el archivo local `docs/estimador-colcranes.html`, también compara directamente sus resultados. Los cambios intencionales de tarifas requieren actualizar la referencia de pruebas.
 - Para pruebas de interacción, accesibilidad y capturas responsivas: ejecutar `npm run preview -- --host 127.0.0.1 --port 4322` y luego `npm run check:estimator -- --browser` (Chrome instalado). Las capturas se guardan en `.astro/estimator/`.
+
+## Contactos y administración
+
+- Acceso al estimador desde una subsección en Inicio/Servicios y un botón flotante a la derecha. WhatsApp conserva su posición a la izquierda.
+- Panel privado `/admin`: teléfonos de ventas, soporte, atención al cliente y sedes; correos comercial, selección, protección de datos y estimador. Actualiza textos, enlaces y destinatarios sin commits ni nuevos despliegues tras su activación. El acceso permite mostrar u ocultar la contraseña.
+- Requiere conectar Upstash Redis y configurar cuatro variables privadas en Vercel. Instrucciones de activación, seguridad y limitaciones del respaldo estático en [ADMINISTRACION.md](ADMINISTRACION.md).
+- Pruebas: `npm run check:contacts` y, con el servidor de desarrollo activo y Chrome instalado, `npm run check:contacts:browser`. No usan datos reales de producción.
 
 ## Optimización multimedia
 

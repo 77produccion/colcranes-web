@@ -1,0 +1,27 @@
+<section class="estimator-access" aria-labelledby="estimator-access-title">
+  <div class="wrap estimator-access__inner">
+    <div class="estimator-access__copy">
+      <h2 id="estimator-access-title">Planee el mantenimiento de sus equipos</h2>
+      <p>Estime un rango de inversión para inspecciones y mantenimiento de puentes grúa y polipastos, según su ubicación y las condiciones de su planta.</p>
+    </div>
+    <div class="estimator-access__action">
+      <a class="btn btn--ink" href="/estimador">Estimar inspección o mantenimiento</a>
+      <p>Resultado orientativo. La cotización final requiere revisión técnica.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .estimator-access { background: var(--steel-100); border-block: 1px solid var(--line-dark); padding-block: clamp(2.5rem, 5vw, 5rem); }
+  .estimator-access__inner { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+  .estimator-access__copy { border-left: 3px solid var(--cyan); padding-left: clamp(1.25rem, 3vw, 2.5rem); }
+  .estimator-access h2 { font-family: var(--font-display); font-size: clamp(1.6rem, 3vw, 2.5rem); line-height: 1.2; font-weight: 650; color: var(--navy); margin: 0 0 1rem; max-width: 27ch; }
+  .estimator-access__copy p { margin: 0; max-width: 65ch; }
+  .estimator-access__action { justify-self: end; max-width: 27rem; }
+  .estimator-access__action p { font-size: .9rem; margin: .8rem 0 0; }
+  .estimator-access .btn { white-space: normal; text-align: center; }
+  @media (max-width: 760px) {
+    .estimator-access__inner { grid-template-columns: 1fr; }
+    .estimator-access__action { justify-self: start; }
+  }
+</style>

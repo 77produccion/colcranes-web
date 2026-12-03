@@ -1,0 +1,20 @@
+---
+const show = Astro.url.pathname.replace(/\/+$/, '') !== '/estimador';
+---
+{show && (
+  <a class="estimator-float" href="/estimador" aria-label="Abrir estimador de inspección y mantenimiento">
+    <svg width="20" height="22" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+      <rect x="2" y="1" width="16" height="22" rx="2" />
+      <path d="M5 5h10v4H5zM5 13h2m3 0h2m3 0h0M5 17h2m3 0h2m3 0h0M5 20h2m3 0h2m3 0h0" />
+    </svg>
+    <span>Estimar servicio</span>
+  </a>
+)}
+
+<style>
+  .estimator-float { position: fixed; right: clamp(1rem, 2vw, 1.75rem); bottom: max(clamp(1rem, 2vw, 1.75rem), env(safe-area-inset-bottom)); z-index: 75; display: inline-flex; align-items: center; gap: .65rem; min-height: 3rem; padding: .6rem 1rem; border: 1px solid var(--line-dark); border-radius: 3rem; background: var(--paper); color: var(--navy); box-shadow: 0 3px 15px rgb(45 46 131 / 12%); font-size: .94rem; font-weight: 600; }
+  .estimator-float:hover { border-color: var(--navy); background: var(--steel-100); }
+  .estimator-float svg { flex: none; }
+  @media (max-width: 380px) { .estimator-float { padding-inline: .8rem; gap: .45rem; font-size: .85rem; } }
+  @media print { .estimator-float { display: none; } }
+</style>

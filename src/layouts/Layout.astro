@@ -4,6 +4,7 @@ import '../styles/fonts.css';
 import { SITE_URL, CONTACT } from '../data/site';
 import WhatsAppWidget from '../components/WhatsAppWidget.astro';
 import PageTransition from '../components/PageTransition.astro';
+import EstimatorFloat from '../components/EstimatorFloat.astro';
 
 interface Props {
   title?: string;
@@ -78,6 +79,7 @@ const canonicalUrl = new URL(canonicalPath, SITE_URL).toString();
 
     <script
       type="application/ld+json"
+      data-contact-schema
       set:html={JSON.stringify({
         "@context": "https://schema.org",
         "@type": "Organization",
@@ -106,21 +108,21 @@ const canonicalUrl = new URL(canonicalPath, SITE_URL).toString();
         contactPoint: [
           {
             "@type": "ContactPoint",
-            telephone: "+57-315-629-3396",
+            telephone: CONTACT.salesPhone,
             contactType: "sales",
             areaServed: "CO",
             availableLanguage: "es",
           },
           {
             "@type": "ContactPoint",
-            telephone: "+57-310-704-3333",
+            telephone: CONTACT.supportPhone,
             contactType: "technical support",
             areaServed: "CO",
             availableLanguage: "es",
           },
           {
             "@type": "ContactPoint",
-            telephone: "+57-322-249-2904",
+            telephone: CONTACT.customerServicePhone1,
             contactType: "customer service",
             areaServed: "CO",
             availableLanguage: "es",
@@ -138,6 +140,11 @@ const canonicalUrl = new URL(canonicalPath, SITE_URL).toString();
     <slot />
 
     <WhatsAppWidget />
+    <EstimatorFloat />
+    <script>
+      import { initContactPhones } from "../scripts/contact-phones";
+      initContactPhones();
+    </script>
 
     <script>
       // Let the critical HTML/CSS paint before downloading and initializing motion.

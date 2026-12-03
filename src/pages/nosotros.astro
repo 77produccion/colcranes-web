@@ -10,6 +10,7 @@ import Clients from "../components/Clients.astro";
 import Quote from "../components/Quote.astro";
 import Footer from "../components/Footer.astro";
 import { CONTACT } from "../data/site";
+import { DEFAULT_PHONES, formatPhone } from "../data/phones.mjs";
 
 const offices = [
   ...CONTACT.offices,
@@ -17,8 +18,9 @@ const offices = [
     city: "Medellín",
     role: "Sede en Antioquia",
     address: "Medellín, Antioquia",
-    phone: `Línea nacional · ${CONTACT.salesPhone}`,
-    phoneHref: CONTACT.salesPhoneHref,
+    phoneKey: "medellin",
+    phone: formatPhone(DEFAULT_PHONES.medellin),
+    phoneHref: `tel:${DEFAULT_PHONES.medellin}`,
   },
 ];
 ---
@@ -71,7 +73,7 @@ const offices = [
                 <h3 class="d3" style="margin:0.4rem 0 0">Sede {office.city}</h3>
                 <p class="body-copy" style="margin-top:0.5rem">{office.address}</p>
                 <p class="mono" style="margin:0.75rem 0 0">
-                  <a href={office.phoneHref} style="color:var(--navy);font-weight:700">{office.phone}</a>
+                  <a data-phone-href={office.phoneKey} data-phone-text={office.phoneKey} href={office.phoneHref} style="color:var(--navy);font-weight:700">{office.phone}</a>
                 </p>
               </article>
             ))}

@@ -52,7 +52,7 @@ const heroImage = PROMO_IMAGES[serviceIndex % PROMO_IMAGES.length] ?? service.im
               <path d="M5 12h14M13 5l7 7-7 7" />
             </svg>
           </button>
-          <a class="btn btn--ghost-light" href={CONTACT.whatsappUrl}>Contactar soporte por WhatsApp</a>
+          <a class="btn btn--ghost-light" data-phone-whatsapp="sales" href={CONTACT.whatsappUrl}>Contactar soporte por WhatsApp</a>
           {['mantenimiento-preventivo', 'contratos-mantenimiento-repuestos', 'servicios-tecnicos'].includes(service.slug) && (
             <a class="btn btn--ghost-light" href="/estimador">Estimar costo del servicio</a>
           )}
@@ -109,9 +109,9 @@ const heroImage = PROMO_IMAGES[serviceIndex % PROMO_IMAGES.length] ?? service.im
               <p class="mono" style="margin:0;color:var(--navy);font-weight:700">Atención directa</p>
               <h3 class="d4" style="margin:0.4rem 0 0">Líneas de ingeniería y soporte</h3>
               <p class="body-copy" style="margin-top:0.5rem;font-size:0.92rem">
-                Ventas y proyectos: <a href={CONTACT.salesPhoneHref} style="font-weight:700;color:var(--navy)">{CONTACT.salesPhone}</a><br />
-                Soporte técnico: <a href={CONTACT.supportPhoneHref} style="font-weight:700;color:var(--navy)">{CONTACT.supportPhone}</a><br />
-                Servicio al cliente: <a href={CONTACT.customerServicePhone1Href} style="font-weight:700;color:var(--navy)">{CONTACT.customerServicePhone1}</a>
+                Ventas y proyectos: <a data-phone-href="sales" href={CONTACT.salesPhoneHref} style="font-weight:700;color:var(--navy)" data-phone-text="sales">{CONTACT.salesPhone}</a><br />
+                Soporte técnico: <a data-phone-href="support" href={CONTACT.supportPhoneHref} style="font-weight:700;color:var(--navy)" data-phone-text="support">{CONTACT.supportPhone}</a><br />
+                Servicio al cliente: <a data-phone-href="customer1" href={CONTACT.customerServicePhone1Href} style="font-weight:700;color:var(--navy)" data-phone-text="customer1">{CONTACT.customerServicePhone1}</a>
               </p>
             </div>
           </div>

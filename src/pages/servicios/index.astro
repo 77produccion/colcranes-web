@@ -5,6 +5,7 @@ import Header from "../../components/Header.astro";
 import PageHero from "../../components/PageHero.astro";
 import { PROMO_IMAGES } from "../../data/promos";
 import Quote from "../../components/Quote.astro";
+import EstimatorAccess from "../../components/EstimatorAccess.astro";
 import Footer from "../../components/Footer.astro";
 import { SERVICES } from "../../data/site";
 import { responsiveImage } from "../../utils/media";
@@ -71,6 +72,7 @@ const servicesWithStatus = SERVICES.map((service) => ({
       </div>
     </section>
 
+    <EstimatorAccess />
     <Quote />
   </main>
   <Footer />

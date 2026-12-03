@@ -5,7 +5,6 @@ import PageHero from "../components/PageHero.astro";
 import { PROMO_IMAGES } from "../data/promos";
 import Quote from "../components/Quote.astro";
 import Footer from "../components/Footer.astro";
-import { CONTACT } from "../data/site";
 
 const areas = [
   {
@@ -139,6 +138,7 @@ const areas = [
 </Layout>
 
 <script>
+  import { emailUrl } from "../scripts/contact-phones";
   const careersForm = document.querySelector<HTMLFormElement>("[data-careers-form]");
   if (careersForm) {
     careersForm.addEventListener("submit", (e) => {
@@ -161,7 +161,7 @@ const areas = [
           String(data.get("perfil") || ""),
         ].join("\n")
       );
-      window.location.href = `mailto:comercial@colcranes.com?subject=${subject}&body=${body}`;
+      window.location.href = `${emailUrl("careers")}?subject=${subject}&body=${body}`;
       careersForm.reset();
     });
   }

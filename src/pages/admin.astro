@@ -1,0 +1,121 @@
+---
+import '../styles/global.css';
+import '../styles/fonts.css';
+import { PHONE_FIELDS } from '../data/phones.mjs';
+import { EMAIL_FIELDS } from '../data/emails.mjs';
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content="Acceso privado para administrar los teléfonos y correos de contacto de COLCRANES." />
+    <title>Administrar contactos | COLCRANES</title>
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+  </head>
+  <body class="contact-admin" data-admin-view="login">
+    <header class="admin-header">
+      <a href="/" aria-label="COLCRANES · Volver al sitio"><img src="/images/colcranes-logo-clara.webp" width="160" height="48" alt="COLCRANES" /></a>
+      <a href="/">Volver al sitio</a>
+    </header>
+    <main class="admin-main" id="contenido">
+      <h1 id="admin-title">Iniciar sesión</h1>
+      <p id="admin-status" class="admin-status" role="status" aria-live="polite">Comprobando el acceso…</p>
+      <noscript>Active JavaScript para iniciar sesión y administrar los teléfonos.</noscript>
+      <form id="admin-login" hidden>
+        <div class="field">
+          <label for="admin-password">Contraseña</label>
+          <div class="admin-password">
+            <input id="admin-password" name="password" type="password" autocomplete="current-password" required maxlength="256" />
+            <button id="admin-password-toggle" class="admin-password__toggle" type="button" aria-controls="admin-password" aria-label="Mostrar contraseña" aria-pressed="false">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /><path class="admin-eye-slash" d="m3 3 18 18" /></svg>
+              <span data-password-label>Mostrar</span>
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="admin-primary">Iniciar sesión</button>
+      </form>
+      <section id="admin-editor" hidden aria-label="Editar teléfonos y correos">
+        <div class="admin-toolbar">
+          <p id="admin-updated"></p>
+          <button class="admin-logout" id="admin-logout" type="button">Cerrar sesión</button>
+        </div>
+        <form id="admin-phones">
+          <fieldset class="admin-fields">
+            <legend>Teléfonos</legend>
+            <p class="admin-hint">Incluya el código del país. Ejemplo: +57 315 629 3396.</p>
+            <div class="admin-grid">
+              {PHONE_FIELDS.map(field => (
+                <div class="field">
+                  <label for={`phone-${field.key}`}>{field.label}</label>
+                  <input id={`phone-${field.key}`} name={field.key} type="tel" autocomplete="off" required maxlength="32" aria-describedby={field.whatsapp ? `hint-${field.key}` : undefined} />
+                  {field.whatsapp && <small id={`hint-${field.key}`}>También se usa en WhatsApp.</small>}
+                </div>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset class="admin-fields admin-fields--emails">
+            <legend>Correos electrónicos</legend>
+            <div class="admin-grid">
+              {EMAIL_FIELDS.map(field => (
+                <div class="field">
+                  <label for={`email-${field.key}`}>{field.label}</label>
+                  <input id={`email-${field.key}`} name={`email-${field.key}`} type="email" autocomplete="off" required maxlength="254" spellcheck="false" autocapitalize="none" />
+                </div>
+              ))}
+            </div>
+          </fieldset>
+          <div class="admin-actions">
+            <button class="admin-primary" type="submit">Guardar cambios</button>
+            <button class="admin-reset" type="button" id="admin-reset">Descartar cambios</button>
+          </div>
+        </form>
+      </section>
+    </main>
+    <script>
+      import '../scripts/contact-admin';
+    </script>
+  </body>
+</html>
+
+<style>
+  .contact-admin { background: #f4f6fa; min-height: 100svh; display: grid; grid-template-rows: auto 1fr; color: #252941; }
+  .admin-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.5rem clamp(1.25rem, 4vw, 3rem); color: var(--navy); }
+  .admin-header img { display: block; object-fit: contain; height: auto; }
+  .admin-header > a:last-child { font-size: .95rem; padding: .65rem .85rem; border-radius: .75rem; }
+  .admin-header > a:last-child:hover { background: #e9ecf5; }
+  .admin-main { width: min(60rem, calc(100% - 2.5rem)); align-self: start; margin: 2rem auto 4rem; }
+  .admin-main h1 { margin: 0 0 1.5rem; color: #252941; font: 600 clamp(1.8rem, 4vw, 2.3rem)/1.2 var(--font-display); letter-spacing: -.035em; }
+  .contact-admin[data-admin-view="login"] .admin-main { width: min(26rem, calc(100% - 2.5rem)); align-self: center; margin: 2rem auto 6rem; padding: clamp(1.5rem, 5vw, 2.5rem); background: white; border: 1px solid #e4e7f0; border-radius: 1.5rem; box-shadow: 0 10px 40px rgb(35 43 77 / 5%); }
+  .admin-status { margin: 0 0 1.25rem; padding: .85rem 1rem; background: #e9edf8; border-radius: .75rem; font-size: .94rem; line-height: 1.5; overflow-wrap: anywhere; }
+  .admin-status:empty { display: none; }
+  .admin-status[data-error="true"] { background: #fceef0; color: #8a1527; }
+  .admin-main .field { display: flex; flex-direction: column; gap: .5rem; }
+  .admin-main .field label { color: #343b56; font-family: var(--font-body); text-transform: none; letter-spacing: 0; font-size: .97rem; font-weight: 500; }
+  .admin-main .field input { width: 100%; min-width: 0; min-height: 3.4rem; border: 1px solid #cbd1df; border-radius: .75rem; padding: .85rem 1rem; background: #fbfcfe; color: #252941; font: 400 1rem/1.4 var(--font-body); }
+  .admin-main .field input:focus { outline: 3px solid rgb(45 46 131 / 12%); outline-offset: 1px; border-color: var(--navy); background: white; }
+  .admin-password { position: relative; }
+  .admin-main .admin-password input { padding-right: 7rem; }
+  .admin-password__toggle { position: absolute; right: .35rem; top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: 44px; padding: .4rem .65rem; border: 0; border-radius: .6rem; background: transparent; color: var(--navy); font: 500 .85rem var(--font-body); cursor: pointer; }
+  .admin-password__toggle:hover { background: #eceefa; }
+  .admin-eye-slash { display: none; }
+  .admin-password__toggle[aria-pressed="true"] .admin-eye-slash { display: block; }
+  .admin-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 3.25rem; padding: .85rem 1.5rem; border: 0; border-radius: .75rem; background: var(--navy); color: white; font: 600 1rem/1.4 var(--font-body); cursor: pointer; }
+  .admin-primary:hover { background: #24256b; }
+  #admin-login .admin-primary { width: 100%; margin-top: 1.5rem; }
+  .admin-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin: 0 0 1.5rem; }
+  .admin-toolbar p { margin: 0; color: #57617a; font-size: .9rem; }
+  .admin-logout, .admin-reset { font: 500 .95rem var(--font-body); color: var(--navy); background: transparent; border: 1px solid #d5dbea; padding: .7rem 1rem; border-radius: .75rem; min-height: 44px; cursor: pointer; }
+  .admin-logout:hover, .admin-reset:hover { background: #e9edf8; }
+  .admin-fields { min-width: 0; margin: 0; border: 1px solid #e4e7f0; border-radius: 1.25rem; background: white; padding: clamp(1.25rem, 3vw, 2rem); }
+  .admin-fields legend { float: left; width: 100%; color: #252941; font: 600 1.3rem/1.4 var(--font-display); padding: 0; margin-bottom: 1rem; }
+  .admin-fields--emails { margin-top: 1.5rem; }
+  .admin-hint { clear: both; color: #57617a; font-size: .94rem; margin: 0 0 1.5rem; }
+  .admin-grid { clear: both; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; }
+  .admin-grid small { color: #57617a; font-size: .85rem; line-height: 1.4; }
+  .admin-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: 1.5rem; }
+  .admin-main :disabled { opacity: .6; cursor: wait; }
+  [hidden] { display: none !important; }
+  @media (max-width: 600px) { .admin-grid { grid-template-columns: minmax(0, 1fr); } .admin-header img { width: 130px; } .admin-header > a:last-child { font-size: .85rem; } .admin-actions .admin-primary { flex: 1; } }
+</style>

@@ -13,7 +13,7 @@ const initial = estimate(INITIAL_STATE);
     <a class="estimator__jump" href="#estimado">Ver mi estimado</a>
   </div>
   <noscript>
-    <p class="estimator__notice">Active JavaScript para calcular el estimado o escriba a <a href={`mailto:${ESTIMATOR_EMAIL}`}>{ESTIMATOR_EMAIL}</a> para solicitar una cotización.</p>
+    <p class="estimator__notice">Active JavaScript para calcular el estimado o escriba a <a data-email-href="estimator" data-email-text="estimator" href={`mailto:${ESTIMATOR_EMAIL}`}>{ESTIMATOR_EMAIL}</a> para solicitar una cotización.</p>
   </noscript>
   <div class="estimator__layout">
     <form class="estimator__form" aria-label="Condiciones del servicio">
@@ -104,7 +104,7 @@ const initial = estimate(INITIAL_STATE);
         </div>
         <p class="estimator__status" data-status role="status"></p>
         <textarea class="estimator__fallback" data-fallback aria-label="Resumen para copiar manualmente" readonly hidden></textarea>
-        <a class="estimator__email" href={`mailto:${ESTIMATOR_EMAIL}`}>{ESTIMATOR_EMAIL}</a>
+        <a class="estimator__email" data-email-href="estimator" data-email-text="estimator" href={`mailto:${ESTIMATOR_EMAIL}`}>{ESTIMATOR_EMAIL}</a>
       </div>
     </aside>
   </div>

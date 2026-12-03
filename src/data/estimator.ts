@@ -1,6 +1,7 @@
 // Referencia: docs/estimador-colcranes.html, tarifas del 10 de noviembre de 2026.
 // Los valores cero pendientes NO equivalen a un servicio gratuito.
-export const ESTIMATOR_EMAIL = 'soporte.ventas@colcranes.com';
+import { DEFAULT_EMAILS } from './emails.mjs';
+export const ESTIMATOR_EMAIL = DEFAULT_EMAILS.estimator;
 
 export const SERVICE_OPTIONS = [
   { id: 'insp', name: 'Inspección periódica', description: 'ASME B30.2. Informe de estado, sin intervención.', hours: 4, routine: false },

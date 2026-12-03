@@ -12,6 +12,7 @@ const pages = (await walk("dist")).filter((file) => file.endsWith(".html"));
 const titles = new Set();
 const canonicals = new Set();
 const sitemap = await readFile("dist/sitemap.xml", "utf8");
+let publicPages = 0;
 for (const file of pages) {
   const html = await readFile(file, "utf8");
   const route = `/${relative("dist", file).split(sep).join("/").replace(/index\.html$/, "").replace(/\/$/, "")}`;
@@ -24,11 +25,18 @@ for (const file of pages) {
   check(/<main[^>]+id="contenido"/.test(html), "Falta destino del salto al contenido");
   check(/<meta name="description" content="[^"]+"/.test(html), "Falta descripción SEO");
   const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
-  check(canonical === `https://colcranes.com${route}`, "Canonical incorrecto");
-  check(!canonicals.has(canonical), "Canonical duplicado");
-  canonicals.add(canonical);
-  check(sitemap.includes(`<loc>${canonical}</loc>`), "Página ausente del sitemap");
-  check(/<meta property="og:image" content="https:\/\//.test(html), "Falta imagen social absoluta");
+  const privatePage = route === "/admin";
+  if (privatePage) {
+    check(/<meta name="robots" content="noindex, nofollow"/.test(html), "El administrador no debe indexarse");
+    check(!sitemap.includes(`<loc>https://colcranes.com${route}</loc>`), "El administrador no debe estar en el sitemap");
+  } else {
+    publicPages++;
+    check(canonical === `https://colcranes.com${route}`, "Canonical incorrecto");
+    check(!canonicals.has(canonical), "Canonical duplicado");
+    canonicals.add(canonical);
+    check(sitemap.includes(`<loc>${canonical}</loc>`), "Página ausente del sitemap");
+    check(/<meta property="og:image" content="https:\/\//.test(html), "Falta imagen social absoluta");
+  }
   check(!/fonts\.(?:googleapis|gstatic)\.com/.test(html), "Fuentes externas bloquean la carga");
   const ids = new Set();
   for (const match of html.matchAll(/\sid="([^"]+)"/g)) {
@@ -42,5 +50,5 @@ for (const file of pages) {
     check(schema["@context"] === "https://schema.org", "Datos estructurados inválidos");
   }
 }
-assert.equal((sitemap.match(/<loc>/g) ?? []).length, pages.length, "Sitemap y páginas no coinciden");
-console.log(`OK: ${pages.length} páginas con H1, títulos únicos, metadatos, canonical, sitemap, imágenes con alt y sin IDs duplicados.`);
+assert.equal((sitemap.match(/<loc>/g) ?? []).length, publicPages, "Sitemap y páginas públicas no coinciden");
+console.log(`OK: ${publicPages} páginas públicas con metadatos, canonical y sitemap; administrador privado no indexable. ${pages.length} páginas con H1, títulos únicos, imágenes con alt y sin IDs duplicados.`);

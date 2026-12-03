@@ -13,6 +13,7 @@ const lines = [
   {
     label: "Comercial y cotizaciones",
     detail: "Barranquilla · Bogotá",
+    key: "sales",
     number: CONTACT.salesPhone,
     wa: CONTACT.whatsappNumber,
     message: "Hola Colcranes, quiero solicitar una cotización.",
@@ -20,15 +21,17 @@ const lines = [
   {
     label: "Soporte técnico",
     detail: "Atención en planta",
+    key: "support",
     number: CONTACT.supportPhone,
-    wa: "573107043333",
+    wa: CONTACT.supportPhoneHref.replace("tel:+", ""),
     message: "Hola Colcranes, necesito soporte técnico para un equipo.",
   },
   {
     label: "Servicio al cliente",
     detail: "Pedidos y repuestos",
+    key: "customer1",
     number: CONTACT.customerServicePhone1,
-    wa: "573222492904",
+    wa: CONTACT.customerServicePhone1Href.replace("tel:+", ""),
     message: "Hola Colcranes, necesito atención al cliente.",
   },
 ];
@@ -71,6 +74,7 @@ const lines = [
           <li>
             <a
               class="wa-line"
+              data-phone-whatsapp={line.key}
               href={`https://wa.me/${line.wa}?text=${encodeURIComponent(line.message)}`}
               target="_blank"
               rel="noopener noreferrer"
@@ -85,7 +89,7 @@ const lines = [
                 <span class="wa-line__label">{line.label}</span>
                 <span class="wa-line__detail">{line.detail}</span>
               </span>
-              <span class="wa-line__number">{line.number}</span>
+              <span class="wa-line__number" data-phone-text={line.key}>{line.number}</span>
             </a>
           </li>
         ))}

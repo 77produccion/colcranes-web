@@ -37,8 +37,8 @@ import { CONTACT } from "../data/site";
             <strong>Razón Social:</strong> {CONTACT.companyName}<br />
             <strong>Domicilio Principal:</strong> Cra. 67 # Vía 40-62, piso 3, Barranquilla, Atlántico, Colombia.<br />
             <strong>Sede Bogotá:</strong> Cra. 128 # 14B-31, Bogotá D.C., Colombia.<br />
-            <strong>Correo electrónico:</strong> <a href={`mailto:${CONTACT.commercialEmail}`}>{CONTACT.commercialEmail}</a><br />
-            <strong>Teléfono de contacto:</strong> <a href={CONTACT.salesPhoneHref}>{CONTACT.salesPhone}</a>
+            <strong>Correo electrónico:</strong> <a data-email-href="privacy" data-email-text="privacy" href={`mailto:${CONTACT.privacyEmail}`}>{CONTACT.privacyEmail}</a><br />
+            <strong>Teléfono de contacto:</strong> <a data-phone-href="sales" href={CONTACT.salesPhoneHref} data-phone-text="sales">{CONTACT.salesPhone}</a>
           </p>
 
           <h2>2. Marco Normativo</h2>
@@ -73,7 +73,7 @@ import { CONTACT } from "../data/site";
 
           <h2>5. Procedimiento para Consultas, Actualizaciones y Reclamos</h2>
           <p>
-            Para ejercer sus derechos de conocer, actualizar, rectificar o suprimir sus datos personales, así como para revocar la autorización otorgada, el Titular puede enviar su solicitud al correo electrónico <a href={`mailto:${CONTACT.commercialEmail}`}>{CONTACT.commercialEmail}</a> o radicarla en nuestra sede principal en la Cra. 67 # Vía 40-62, piso 3, Barranquilla, indicando su nombre completo, número de identificación, descripción de la solicitud y datos de notificación.
+            Para ejercer sus derechos de conocer, actualizar, rectificar o suprimir sus datos personales, así como para revocar la autorización otorgada, el Titular puede enviar su solicitud al correo electrónico <a data-email-href="privacy" data-email-text="privacy" href={`mailto:${CONTACT.privacyEmail}`}>{CONTACT.privacyEmail}</a> o radicarla en nuestra sede principal en la Cra. 67 # Vía 40-62, piso 3, Barranquilla, indicando su nombre completo, número de identificación, descripción de la solicitud y datos de notificación.
           </p>
 
           <h2>6. Vigencia</h2>

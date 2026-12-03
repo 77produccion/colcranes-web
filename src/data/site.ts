@@ -1,39 +1,43 @@
+import { DEFAULT_PHONES, formatPhone } from './phones.mjs';
+import { DEFAULT_EMAILS } from './emails.mjs';
+
 export const SITE_URL = "https://colcranes.com";
 
 export const CONTACT = {
   companyName: "COLCRANES S.A.S.",
   nit: "900.298.414-2",
-  salesPhone: "+57 315 629 3396",
-  salesPhoneHref: "tel:+573156293396",
-  whatsappNumber: "573156293396",
-  whatsappUrl: "https://wa.me/573156293396",
-  supportPhone: "+57 310 704 3333",
-  supportPhoneHref: "tel:+573107043333",
-  customerServicePhone1: "+57 322 249 2904",
-  customerServicePhone1Href: "tel:+573222492904",
-  customerServicePhone2: "+57 315 306 5795",
-  customerServicePhone2Href: "tel:+573153065795",
-  // Pendiente de confirmación definitiva por el cliente antes de publicar:
-  bogotaPhone: "Por confirmar · Línea nacional +57 315 629 3396",
-  bogotaPhoneHref: "tel:+573156293396",
-  commercialEmail: "comercial@colcranes.com",
-  careersEmail: "seleccion@colcranes.com",
-  privacyEmail: "protecciondatos@colcranes.com",
+  salesPhone: formatPhone(DEFAULT_PHONES.sales),
+  salesPhoneHref: `tel:${DEFAULT_PHONES.sales}`,
+  whatsappNumber: DEFAULT_PHONES.sales.slice(1),
+  whatsappUrl: `https://wa.me/${DEFAULT_PHONES.sales.slice(1)}`,
+  supportPhone: formatPhone(DEFAULT_PHONES.support),
+  supportPhoneHref: `tel:${DEFAULT_PHONES.support}`,
+  customerServicePhone1: formatPhone(DEFAULT_PHONES.customer1),
+  customerServicePhone1Href: `tel:${DEFAULT_PHONES.customer1}`,
+  customerServicePhone2: formatPhone(DEFAULT_PHONES.customer2),
+  customerServicePhone2Href: `tel:${DEFAULT_PHONES.customer2}`,
+  bogotaPhone: formatPhone(DEFAULT_PHONES.bogota),
+  bogotaPhoneHref: `tel:${DEFAULT_PHONES.bogota}`,
+  commercialEmail: DEFAULT_EMAILS.commercial,
+  careersEmail: DEFAULT_EMAILS.careers,
+  privacyEmail: DEFAULT_EMAILS.privacy,
   schedule: "Lunes a viernes, 07:30 – 17:30",
   offices: [
     {
       city: "Barranquilla",
       role: "Sede Principal y Planta de Fabricación",
       address: "Cra. 67 # Vía 40-62, piso 3",
-      phone: "+57 315 629 3396",
-      phoneHref: "tel:+573156293396",
+      phoneKey: "barranquilla",
+      phone: formatPhone(DEFAULT_PHONES.barranquilla),
+      phoneHref: `tel:${DEFAULT_PHONES.barranquilla}`,
     },
     {
       city: "Bogotá",
       role: "Sede Comercial y Servicio Técnico Zona Centro",
       address: "Cra. 128 # 14B-31",
-      phone: "+57 315 629 3396 (Teléfono fijo Bogotá por confirmar)",
-      phoneHref: "tel:+573156293396",
+      phoneKey: "bogota",
+      phone: formatPhone(DEFAULT_PHONES.bogota),
+      phoneHref: `tel:${DEFAULT_PHONES.bogota}`,
     },
   ],
   socials: [

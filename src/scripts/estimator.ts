@@ -1,5 +1,5 @@
-import { INITIAL_STATE, ESTIMATOR_EMAIL, type EstimatorState, type EquipmentRow } from '../data/estimator';
-import { CONTACT } from '../data/site';
+import { INITIAL_STATE, type EstimatorState, type EquipmentRow } from '../data/estimator';
+import { phoneUrl, emailUrl } from './contact-phones';
 import { boundedInteger, estimate, money, requestText } from '../utils/estimator';
 
 export function initEstimator(root: HTMLElement) {
@@ -48,14 +48,16 @@ export function initEstimator(root: HTMLElement) {
     }
     copy.disabled = !valid;
     if (valid) {
-      wa.href = `${CONTACT.whatsappUrl}?text=${encodeURIComponent(message)}`;
+      wa.href = `${phoneUrl("sales", true)}?text=${encodeURIComponent(message)}`;
       wa.target = '_blank';
       wa.rel = 'noopener noreferrer';
-      email.href = `mailto:${ESTIMATOR_EMAIL}?subject=${encodeURIComponent('Solicitud de cotización - estimador web')}&body=${encodeURIComponent(message)}`;
+      email.href = `${emailUrl('estimator')}?subject=${encodeURIComponent('Solicitud de cotización - estimador web')}&body=${encodeURIComponent(message)}`;
     }
     status.textContent = '';
     fallback.hidden = true;
   }
+
+  document.addEventListener('contact-phones:updated', updateLinks);
 
   function renderPairs(target: HTMLElement, pairs: [string, string][]) {
     target.replaceChildren(...pairs.flatMap(([label, value]) => {

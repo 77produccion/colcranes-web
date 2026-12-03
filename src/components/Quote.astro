@@ -15,14 +15,16 @@ const channels = [
     note: "Cotización de proyectos y equipos nuevos",
   },
   {
+    key: "support",
     label: "Soporte técnico",
     value: CONTACT.supportPhone,
     href: CONTACT.supportPhoneHref,
     note: "Fallas, mantenimiento y equipos en operación",
   },
   {
+    key: "customer1",
     label: "Servicio al cliente",
-    value: `${CONTACT.customerServicePhone1} · ${CONTACT.customerServicePhone2}`,
+    value: CONTACT.customerServicePhone1,
     href: CONTACT.customerServicePhone1Href,
     note: "Contratos, repuestos y accesorios",
   },
@@ -60,7 +62,7 @@ const equipmentOptions = [
         <div class="quote-contacts" data-reveal>
           <div class="quote-contacts__primary">
             <span>Línea principal · Ventas</span>
-            <a href={CONTACT.salesPhoneHref}>{CONTACT.salesPhone}</a>
+            <a data-phone-href="sales" href={CONTACT.salesPhoneHref} data-phone-text="sales">{CONTACT.salesPhone}</a>
           </div>
           <details class="quote-contacts__accordion">
             <summary aria-label="Mostrar otros teléfonos" title="Mostrar otros teléfonos">
@@ -71,7 +73,8 @@ const equipmentOptions = [
               {channels.slice(1).map((channel) => (
                 <p>
                   <span>{channel.label}</span>
-                  <a href={channel.href}>{channel.value}</a>
+                  <a data-phone-href={channel.key} data-phone-text={channel.key} href={channel.href}>{channel.value}</a>
+                  {channel.key === "customer1" && <>{ " · " }<a data-phone-href="customer2" data-phone-text="customer2" href={CONTACT.customerServicePhone2Href}>{CONTACT.customerServicePhone2}</a></>}
                   <small>{channel.note}</small>
                 </p>
               ))}
@@ -80,7 +83,7 @@ const equipmentOptions = [
           <div class="quote-contacts__extras">
             <p>
               <span>Correo comercial</span>
-              <a href={`mailto:${CONTACT.commercialEmail}`}>{CONTACT.commercialEmail}</a>
+              <a data-email-href="commercial" data-email-text="commercial" href={`mailto:${CONTACT.commercialEmail}`}>{CONTACT.commercialEmail}</a>
             </p>
             <p>
               <span>Sedes</span>
@@ -94,7 +97,7 @@ const equipmentOptions = [
 
         <a
           class="btn btn--signal"
-          href={CONTACT.whatsappUrl}
+          data-phone-whatsapp="sales" href={CONTACT.whatsappUrl}
           style="align-self:start"
           data-reveal
         >
@@ -217,7 +220,7 @@ const equipmentOptions = [
 
 <script>
   const ENDPOINT: string | null = null;
-  const WHATSAPP = "573156293396";
+  import { phoneUrl } from "../scripts/contact-phones";
 
   const TIPO = { proyecto: "Proyecto nuevo", servicio: "Servicio", repuestos: "Repuestos" } as const;
 
@@ -288,13 +291,13 @@ const equipmentOptions = [
           render(
             "error",
             "No se pudo enviar la solicitud. Puede escribir por WhatsApp o llamar a la línea de ventas.",
-            { href: `https://wa.me/${WHATSAPP}`, label: "Abrir WhatsApp" }
+            { href: phoneUrl("sales", true), label: "Abrir WhatsApp" }
           );
         }
         return;
       }
 
-      const url = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(compose(data))}`;
+      const url = `${phoneUrl("sales", true)}?text=${encodeURIComponent(compose(data))}`;
       const opened = window.open(url, "_blank", "noopener");
 
       render(

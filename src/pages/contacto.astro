@@ -52,20 +52,20 @@ const equipmentOptions = [
             <div style="display:grid;gap:1rem">
               <article style="background:var(--steel-100);border:1px solid var(--line-dark);border-left:4px solid var(--navy);padding:1.25rem 1.5rem">
                 <p class="mono" style="margin:0;color:var(--navy);font-weight:700">Línea nacional · Ventas y Proyectos</p>
-                <p class="d3" style="margin:0.35rem 0 0"><a href={CONTACT.salesPhoneHref}>{CONTACT.salesPhone}</a></p>
+                <p class="d3" style="margin:0.35rem 0 0"><a data-phone-href="sales" href={CONTACT.salesPhoneHref} data-phone-text="sales">{CONTACT.salesPhone}</a></p>
                 <p class="body-copy" style="margin-top:0.25rem;font-size:0.9rem">Cotización de puentes grúa, pórticos, grúas bandera y polipastos nuevos.</p>
               </article>
 
               <article style="background:var(--steel-100);border:1px solid var(--line-dark);border-left:4px solid var(--cyan);padding:1.25rem 1.5rem">
                 <p class="mono" style="margin:0;color:var(--navy);font-weight:700">Soporte Técnico e Inspecciones</p>
-                <p class="d3" style="margin:0.35rem 0 0"><a href={CONTACT.supportPhoneHref}>{CONTACT.supportPhone}</a></p>
+                <p class="d3" style="margin:0.35rem 0 0"><a data-phone-href="support" href={CONTACT.supportPhoneHref} data-phone-text="support">{CONTACT.supportPhone}</a></p>
                 <p class="body-copy" style="margin-top:0.25rem;font-size:0.9rem">Atención de equipos en operación, mantenimiento preventivo, correctivo y modernizaciones.</p>
               </article>
 
               <article style="background:var(--steel-100);border:1px solid var(--line-dark);border-left:4px solid var(--navy);padding:1.25rem 1.5rem">
                 <p class="mono" style="margin:0;color:var(--navy);font-weight:700">Servicio al Cliente y Repuestos</p>
                 <p class="d3" style="margin:0.35rem 0 0">
-                  <a href={CONTACT.customerServicePhone1Href}>{CONTACT.customerServicePhone1}</a> · <a href={CONTACT.customerServicePhone2Href}>{CONTACT.customerServicePhone2}</a>
+                  <a data-phone-href="customer1" href={CONTACT.customerServicePhone1Href} data-phone-text="customer1">{CONTACT.customerServicePhone1}</a> · <a data-phone-href="customer2" href={CONTACT.customerServicePhone2Href} data-phone-text="customer2">{CONTACT.customerServicePhone2}</a>
                 </p>
                 <p class="body-copy" style="margin-top:0.25rem;font-size:0.9rem">Suministro de repuestos, accesorios bajo gancho y seguimiento de contratos.</p>
               </article>
@@ -73,7 +73,7 @@ const equipmentOptions = [
               <article style="background:var(--steel-100);border:1px solid var(--line-dark);padding:1.25rem 1.5rem">
                 <p class="mono" style="margin:0;color:var(--navy);font-weight:700">Correo electrónico comercial</p>
                 <p class="d4" style="margin:0.35rem 0 0;text-transform:none">
-                  <a href={`mailto:${CONTACT.commercialEmail}`}>{CONTACT.commercialEmail}</a>
+                  <a data-email-href="commercial" data-email-text="commercial" href={`mailto:${CONTACT.commercialEmail}`}>{CONTACT.commercialEmail}</a>
                 </p>
                 <p class="body-copy" style="margin-top:0.25rem;font-size:0.9rem">Horario de atención: {CONTACT.schedule}</p>
               </article>
@@ -85,6 +85,7 @@ const equipmentOptions = [
                   <p class="mono" style="margin:0;color:var(--navy);font-weight:700">Sede {office.city}</p>
                   <p style="margin:0.4rem 0 0;font-weight:700">{office.address}</p>
                   <p class="body-copy" style="margin-top:0.25rem;font-size:0.88rem">{office.role}</p>
+                  <a data-phone-href={office.phoneKey} data-phone-text={office.phoneKey} href={office.phoneHref}>{office.phone}</a>
                 </div>
               ))}
             </div>
@@ -162,6 +163,7 @@ const equipmentOptions = [
 </Layout>
 
 <script>
+  import { phoneUrl } from "../scripts/contact-phones";
   const contactForm = document.querySelector<HTMLFormElement>("[data-contact-page-form]");
   if (contactForm) {
     contactForm.addEventListener("submit", (e) => {
@@ -181,7 +183,7 @@ const equipmentOptions = [
         `Ciudad: ${data.get("ciudad") || "sin indicar"}`,
         `Detalle: ${data.get("detalle") || "sin indicar"}`,
       ].join("\n");
-      window.open(`https://wa.me/573156293396?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+      window.open(`${phoneUrl("sales", true)}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
       contactForm.reset();
     });
   }

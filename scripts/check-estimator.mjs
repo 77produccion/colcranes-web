@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, mkdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { resolve, dirname } from 'node:path';
+import { resolve, dirname, extname } from 'node:path';
 import vm from 'node:vm';
 import ts from 'typescript';
 import { chromium } from 'playwright';
@@ -14,7 +14,7 @@ function load(file) {
   if (modules.has(file)) return modules.get(file);
   const exports = {};
   const code = ts.transpileModule(readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
-  vm.runInThisContext(`(function(exports, require) { ${code}\n})`)(exports, specifier => load(resolve(dirname(file), `${specifier}.ts`)));
+  vm.runInThisContext(`(function(exports, require) { ${code}\n})`)(exports, specifier => load(resolve(dirname(file), extname(specifier) ? specifier : `${specifier}.ts`)));
   modules.set(file, exports);
   return exports;
 }

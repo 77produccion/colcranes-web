@@ -94,9 +94,9 @@ const socialIcons: Record<string, string> = {
         © {new Date().getFullYear()} {CONTACT.companyName} · Barranquilla · Bogotá · Cobertura nacional
       </p>
       <p class="mono" style="margin:0">
-        <a href={CONTACT.salesPhoneHref}>{CONTACT.salesPhone}</a>
+        <a data-phone-href="sales" href={CONTACT.salesPhoneHref} data-phone-text="sales">{CONTACT.salesPhone}</a>
         &nbsp;·&nbsp;
-        <a href={`mailto:${CONTACT.commercialEmail}`}>{CONTACT.commercialEmail}</a>
+        <a data-email-href="commercial" data-email-text="commercial" href={`mailto:${CONTACT.commercialEmail}`}>{CONTACT.commercialEmail}</a>
       </p>
       <div class="site-footer__certification">
         <IsoLogo white />
