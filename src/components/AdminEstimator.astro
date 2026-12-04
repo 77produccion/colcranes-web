@@ -1,0 +1,126 @@
+---
+import { ESTIMATOR_FIELDS, DEFAULT_ESTIMATOR_CONFIG, configValue } from '../data/estimator-config.mjs';
+import { SERVICE_OPTIONS, EQUIPMENT_OPTIONS, CAPACITY_OPTIONS, ZONE_OPTIONS, SCHEDULE_OPTIONS } from '../data/estimator';
+import { formatCOPAmount } from '../utils/cop.mjs';
+const groups = [{ id: 'costs', label: 'Tarifas' }, { id: 'factors', label: 'Horas y factores' }, { id: 'margins', label: 'Márgenes' }];
+---
+<div id="admin-estimator" data-admin-panel="estimator" class="estimator-settings" hidden>
+  <div class="estimator-settings__edit">
+    <div class="admin-toolbar"><p data-pricing-updated></p><span data-pricing-dirty hidden>Sin publicar</span><button class="admin-reset" type="button" data-pricing-load hidden>Reintentar carga</button></div>
+    <form id="admin-estimator-form" novalidate>
+      <fieldset class="estimator-settings__controls" data-pricing-controls disabled>
+        <legend class="sr-only">Valores del estimador</legend>
+        {groups.map(group => (
+          <div data-pricing-group={group.id} hidden={group.id !== 'costs'}>
+            {[...new Set(ESTIMATOR_FIELDS.filter(item => item.group === group.id).map(item => item.section))].map(section => (
+              <fieldset class="admin-fields estimator-settings__section">
+                <legend>{section}</legend>
+                {section === 'Personal' && <p class="admin-hint">Valores en pesos colombianos, antes de IVA. Alturas y andamios en cero quedan pendientes de cotización.</p>}
+                {section === 'Factores por horario' && <p class="admin-hint">1 equivale a la tarifa base; 1,35 aplica un recargo del 35 %.</p>}
+                {section === 'Rango de referencia' && <p class="admin-hint">Se aplican al total calculado para obtener los límites del estimado.</p>}
+                <div class="admin-grid">
+                  {ESTIMATOR_FIELDS.filter(item => item.group === group.id && item.section === section).map(item => (
+                    <div class="field">
+                      <label for={`rate-${item.path.replaceAll('.', '-')}`}>{item.label}</label>
+                      <div class="estimator-settings__value">
+                        {item.unit === 'COP' && <span class="estimator-settings__prefix" aria-hidden="true">$</span>}
+                        <input id={`rate-${item.path.replaceAll('.', '-')}`} data-config-path={item.path} data-currency={item.unit === 'COP' ? 'cop' : undefined} name={item.path} type={item.unit === 'COP' ? 'text' : 'number'} min={item.unit === 'COP' ? undefined : item.min * item.scale} max={item.unit === 'COP' ? undefined : item.max * item.scale} step={item.unit === 'COP' ? undefined : item.step} maxlength={item.unit === 'COP' ? 15 : undefined} required value={item.unit === 'COP' ? formatCOPAmount(configValue(DEFAULT_ESTIMATOR_CONFIG, item.path)) : configValue(DEFAULT_ESTIMATOR_CONFIG, item.path) * item.scale} inputmode={item.unit === 'COP' ? 'numeric' : 'decimal'} autocomplete="off" spellcheck="false" aria-describedby={`unit-${item.path.replaceAll('.', '-')}`} />
+                        <span class="estimator-settings__unit" id={`unit-${item.path.replaceAll('.', '-')}`}>{item.unit}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </fieldset>
+            ))}
+          </div>
+        ))}
+        <div class="admin-actions">
+          <button type="submit" class="admin-primary">Publicar cambios</button>
+          <button type="button" class="admin-reset" data-pricing-discard>Descartar cambios</button>
+        </div>
+        <div class="estimator-settings__history">
+          <button type="button" class="admin-reset" data-pricing-reload>Recargar publicados</button>
+          <button type="button" class="admin-reset" data-pricing-restore hidden>Restaurar versión anterior</button>
+        </div>
+      </fieldset>
+    </form>
+  </div>
+  <aside class="admin-preview" aria-label="Simulación del estimador">
+    <details open data-preview-details>
+      <summary><span>Simulación</span><small data-preview-mini aria-live="polite" aria-atomic="true"></small></summary>
+      <div class="admin-preview__body">
+        <div class="admin-preview__result" aria-live="polite" aria-atomic="true">
+          <p class="admin-preview__caption">Con estos valores</p>
+          <p class="admin-preview__range" data-preview-range><span data-preview-low>—</span><span data-preview-high></span></p>
+          <p class="admin-preview__published" data-preview-published></p>
+          <p data-preview-difference></p>
+          <p class="admin-preview__caption">COP · antes de IVA</p>
+        </div>
+        <div class="admin-preview__inputs">
+          <label>Servicio<select data-preview="service">{SERVICE_OPTIONS.map(item => <option value={item.id} selected={item.id === 'A'}>{item.name}</option>)}</select></label>
+          <label>Equipo<select data-preview="type">{EQUIPMENT_OPTIONS.map(item => <option value={item.id} selected={item.id === 'mono'}>{item.name}</option>)}</select></label>
+          <div class="admin-grid">
+            <label>Capacidad<select data-preview="capacity">{CAPACITY_OPTIONS.map(item => <option value={item.id}>{item.name}</option>)}</select></label>
+            <label>Cantidad<input data-preview="quantity" type="number" min="1" max="99" step="1" value="1" required /></label>
+          </div>
+          <label>Ubicación<select data-preview="zone">{ZONE_OPTIONS.map(item => <option value={item.id}>{item.name}</option>)}</select></label>
+          <details class="admin-preview__extras">
+            <summary>Apoyos y horario</summary>
+            <label>Horario<select data-preview="schedule">{SCHEDULE_OPTIONS.map(item => <option value={item.id}>{item.name}</option>)}</select></label>
+            <label>Técnicos<select data-preview="technicians"><option value="2">2 técnicos</option><option value="1">1 técnico</option></select></label>
+            <label class="admin-preview__check"><input data-preview="siso" type="checkbox" /> SISO</label>
+            <label class="admin-preview__check"><input data-preview="heights" type="checkbox" /> Coordinador de alturas</label>
+            <label class="admin-preview__check"><input data-preview="vehicle" type="checkbox" /> Vehículo y herramienta</label>
+            <label>Andamios<input data-preview="scaffold" type="number" min="0" max="20" step="1" value="0" required /></label>
+            <label>Plataformas tijera<input data-preview="scissor" type="number" min="0" max="10" step="1" value="0" required /></label>
+            <label>Manlift<input data-preview="manlift" type="number" min="0" max="10" step="1" value="0" required /></label>
+          </details>
+        </div>
+        <dl class="admin-preview__breakdown" data-preview-breakdown></dl>
+        <p class="admin-hint" data-preview-time></p>
+        <div class="admin-hint" data-preview-notes></div>
+        <p class="admin-preview__error" data-preview-error role="status"></p>
+      </div>
+    </details>
+  </aside>
+</div>
+
+<style>
+  .estimator-settings { display: grid; grid-template-columns: minmax(0, 1fr) minmax(17rem, 20rem); gap: 1.5rem; align-items: start; }
+  .estimator-settings__edit { min-width: 0; }
+  .estimator-settings__controls { min-width: 0; padding: 0; margin: 0; border: 0; }
+  .estimator-settings__section + .estimator-settings__section { margin-top: 1.25rem; }
+  .estimator-settings__value { position: relative; }
+  .estimator-settings__value input { padding-right: 3.8rem !important; }
+  .estimator-settings__value > span { position: absolute; top: 50%; transform: translateY(-50%); color: #57617a; pointer-events: none; }
+  .estimator-settings__unit { right: .9rem; font-size: .85rem; }
+  .estimator-settings__prefix { left: 1rem; font-size: 1rem; }
+  .estimator-settings__value input[data-currency="cop"] { padding-left: 2.15rem; font-variant-numeric: tabular-nums; }
+  .estimator-settings__value input[aria-invalid="true"] { border-color: #a51d32; }
+  .estimator-settings__history { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+  [data-pricing-dirty] { color: #734900; background: #fff2d8; padding: .25rem .65rem; border-radius: .5rem; font-size: .85rem; }
+  .admin-preview { position: sticky; top: 1.5rem; background: white; border: 1px solid #d9deee; border-radius: 1.25rem; overflow: clip; }
+  .admin-preview > details > summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; padding: 1.25rem; cursor: pointer; color: var(--navy); font-weight: 600; }
+  .admin-preview > details > summary small { font-size: .83rem; font-weight: 400; }
+  .admin-preview > details[open] > summary small { display: none; }
+  .admin-preview__body { padding: 0 1.25rem 1.25rem; max-height: calc(100svh - 7rem); overflow-y: auto; overscroll-behavior: contain; }
+  .admin-preview__inputs { display: grid; gap: .85rem; }
+  .admin-preview label { display: grid; gap: .35rem; font-size: .9rem; color: #343b56; }
+  .admin-preview select, .admin-preview input:not([type="checkbox"]) { width: 100%; min-width: 0; min-height: 44px; padding: .65rem .6rem; border: 1px solid #cbd1df; border-radius: .6rem; background: #fbfcfe; font: inherit; color: #252941; }
+  .admin-preview .admin-grid { gap: .65rem; }
+  .admin-preview__extras { font-size: .9rem; }
+  .admin-preview__extras summary { min-height: 44px; padding-block: .6rem; cursor: pointer; color: var(--navy); }
+  .admin-preview__extras label { margin-top: .65rem; }
+  .admin-preview label.admin-preview__check { display: flex; align-items: center; gap: .65rem; min-height: 32px; }
+  .admin-preview input[type="checkbox"] { width: 1rem; height: 1rem; accent-color: var(--navy); }
+  .admin-preview__result { padding-block: 1.1rem; margin: 0 0 1rem; border-bottom: 1px solid #e4e7f0; }
+  .admin-preview__result p { margin: .3rem 0; }
+  .admin-preview__caption, .admin-preview__published { color: #57617a; font-size: .85rem; }
+  .admin-preview__range { color: var(--navy); font: 600 1.55rem/1.3 var(--font-display); }
+  .admin-preview__range [data-preview-high] { display: block; margin-top: .25rem; font-size: 1.1rem; }
+  .admin-preview__breakdown { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .7rem; font-size: .87rem; margin-block: 1.25rem; }
+  .admin-preview__breakdown :global(dd) { margin: 0; text-align: right; }
+  .admin-preview__breakdown :global(dd small) { display: block; color: #57617a; font-size: .78rem; }
+  .admin-preview__error { margin-bottom: 0; color: #8a1527; font-size: .9rem; }
+  @media (max-width: 1100px) { .estimator-settings { grid-template-columns: minmax(0, 1fr); } .admin-preview { position: static; order: -1; } .admin-preview__body { max-height: none; } }
+</style>

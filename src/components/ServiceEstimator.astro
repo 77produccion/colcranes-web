@@ -1,9 +1,6 @@
 ---
 import { SERVICE_OPTIONS, EQUIPMENT_OPTIONS, CAPACITY_OPTIONS, ZONE_OPTIONS, SCHEDULE_OPTIONS, INITIAL_STATE, ESTIMATOR_EMAIL } from '../data/estimator';
-import { estimate, money } from '../utils/estimator';
 import '../styles/estimator.css';
-
-const initial = estimate(INITIAL_STATE);
 ---
 
 <div class="estimator wrap" data-estimator>
@@ -11,6 +8,8 @@ const initial = estimate(INITIAL_STATE);
     <h2 class="d3">Configure su visita de servicio</h2>
     <p>El estimado se actualiza al cambiar las condiciones. No es una cotización definitiva.</p>
     <a class="estimator__jump" href="#estimado">Ver mi estimado</a>
+    <p data-pricing-status role="status"></p>
+    <button class="estimator__add" data-pricing-retry type="button" hidden>Reintentar carga de tarifas</button>
   </div>
   <noscript>
     <p class="estimator__notice">Active JavaScript para calcular el estimado o escriba a <a data-email-href="estimator" data-email-text="estimator" href={`mailto:${ESTIMATOR_EMAIL}`}>{ESTIMATOR_EMAIL}</a> para solicitar una cotización.</p>
@@ -61,10 +60,10 @@ const initial = estimate(INITIAL_STATE);
           <p class="estimator__hint">Seleccione los apoyos que exige su planta. El alquiler se calcula por día de servicio.</p>
           <div class="estimator__fields">
             <label class="estimator__check"><input type="checkbox" name="siso" /><span>Coordinador SISO en sitio</span></label>
-            <label class="estimator__check"><input type="checkbox" name="heights" /><span>Coordinador de alturas <small>Valor por confirmar</small></span></label>
+            <label class="estimator__check"><input type="checkbox" name="heights" /><span>Coordinador de alturas <small data-rate-pending="heightsHour">Valor por confirmar</small></span></label>
           </div>
           <div class="estimator__fields estimator__fields--three">
-            <label class="estimator__field"><span>Andamios de 6 m</span><input type="number" name="scaffold" min="0" max="20" step="1" value="0" inputmode="numeric" /><small>Valor por confirmar</small></label>
+            <label class="estimator__field"><span>Andamios de 6 m</span><input type="number" name="scaffold" min="0" max="20" step="1" value="0" inputmode="numeric" /><small data-rate-pending="scaffoldDay">Valor por confirmar</small></label>
             <label class="estimator__field"><span>Plataformas tipo tijera</span><input type="number" name="scissor" min="0" max="10" step="1" value="0" inputmode="numeric" /></label>
             <label class="estimator__field"><span>Manlift</span><input type="number" name="manlift" min="0" max="10" step="1" value="0" inputmode="numeric" /></label>
           </div>
@@ -88,11 +87,11 @@ const initial = estimate(INITIAL_STATE);
       <div class="estimator__price">
         <h2 id="estimate-title">Su estimado de servicio</h2>
         <p class="estimator__currency">Pesos colombianos · antes de IVA</p>
-        <p class="estimator__range" data-range aria-live="polite" aria-atomic="true">{money(initial.low)}<span>a {money(initial.high)}</span></p>
-        <p class="estimator__scope" data-scope>{initial.service.name} · 1 equipo</p>
+        <p class="estimator__range" data-range aria-live="polite" aria-atomic="true">—</p>
+        <p class="estimator__scope" data-scope></p>
       </div>
       <div class="estimator__result">
-        <dl class="estimator__facts" data-facts><dt>Tiempo en sitio</dt><dd>{initial.days} jornada</dd><dt>Personal técnico</dt><dd>2 técnicos</dd></dl>
+        <dl class="estimator__facts" data-facts></dl>
         <details class="estimator__breakdown"><summary>Ver desglose del estimado</summary><dl data-breakdown></dl></details>
         <div class="estimator__notes" data-notes></div>
         <p class="estimator__annual" data-annual></p>

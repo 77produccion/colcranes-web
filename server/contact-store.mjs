@@ -42,8 +42,8 @@ export async function readPhones() {
 
 export async function writePhones(phones, emails) {
   // Older clients saving only phones must preserve any previously saved emails.
-  const currentEmails = emails === undefined ? (await readPhones()).emails : emails;
-  const data = { phones: validatePhones(phones), emails: validateEmails(currentEmails), updatedAt: new Date().toISOString() };
+  const current = phones === undefined || emails === undefined ? await readPhones() : null;
+  const data = { phones: validatePhones(phones ?? current.phones), emails: validateEmails(emails ?? current.emails), updatedAt: new Date().toISOString() };
   await redis('SET', CONTACT_KEY, JSON.stringify(data));
   return { ...data, configured: true };
 }

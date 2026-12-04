@@ -1,5 +1,6 @@
 import { Readable } from 'node:stream';
 import { phonesAPI, sessionAPI } from '../server/contact-api.mjs';
+import { estimatorAPI } from '../server/estimator-api.mjs';
 
 // The same handlers as Vercel, available locally with `astro dev`.
 export default function contactAPIPlugin() {
@@ -9,7 +10,7 @@ export default function contactAPIPlugin() {
       try { process.loadEnvFile('.env'); } catch (error) { if (error.code !== 'ENOENT') throw error; }
       server.middlewares.use(async (req, res, next) => {
         const path = req.url?.split('?')[0];
-        const handler = path === '/api/phones' ? phonesAPI : path === '/api/admin/session' ? sessionAPI : null;
+        const handler = path === '/api/phones' ? phonesAPI : path === '/api/admin/session' ? sessionAPI : path === '/api/estimator' ? estimatorAPI : null;
         if (!handler) return next();
         try {
           const request = new Request(`http://${req.headers.host}${req.url}`, {

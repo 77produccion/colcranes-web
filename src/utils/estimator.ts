@@ -1,20 +1,24 @@
-import { SERVICE_OPTIONS, ZONE_OPTIONS, SCHEDULE_OPTIONS, EQUIPMENT_OPTIONS, CAPACITY_OPTIONS, RATES as r, type EstimatorState } from '../data/estimator';
+import { SERVICE_OPTIONS, ZONE_OPTIONS, SCHEDULE_OPTIONS, EQUIPMENT_OPTIONS, CAPACITY_OPTIONS, type EstimatorState } from '../data/estimator';
+import { DEFAULT_ESTIMATOR_CONFIG, scheduleName } from '../data/estimator-config.mjs';
+
+export type EstimatorConfig = typeof DEFAULT_ESTIMATOR_CONFIG;
 
 export const money = (value: number) => '$ ' + Math.round(value).toLocaleString('es-CO');
 const round = (value: number) => Math.round(value / 10000) * 10000;
 export const boundedInteger = (value: string | number, min: number, max: number) =>
   Math.max(min, Math.min(max, Math.trunc(Number(value) || 0)));
 
-export function estimate(state: EstimatorState) {
-  const service = SERVICE_OPTIONS.find(item => item.id === state.service)!;
-  const zone = ZONE_OPTIONS.find(item => item.id === state.zone)!;
-  const schedule = SCHEDULE_OPTIONS.find(item => item.id === state.schedule)!;
+export function estimate(state: EstimatorState, config: EstimatorConfig = DEFAULT_ESTIMATOR_CONFIG) {
+  const r = config.rates;
+  const service = { ...SERVICE_OPTIONS.find(item => item.id === state.service)!, hours: config.serviceHours[state.service] };
+  const zone = { ...ZONE_OPTIONS.find(item => item.id === state.zone)!, travel: config.zoneTravel[state.zone] };
+  const option = SCHEDULE_OPTIONS.find(item => item.id === state.schedule)!;
+  const schedule = { ...option, factor: config.scheduleFactors[state.schedule], name: scheduleName(option.name, config.scheduleFactors[state.schedule]) };
   const rows = state.rows.filter(row => row.quantity > 0);
   const equipmentCount = rows.reduce((sum, row) => sum + row.quantity, 0);
   const technicians = state.technicians === 1 ? 1 : 2;
   const baseHours = rows.reduce((sum, row) => sum + row.quantity * service.hours *
-    EQUIPMENT_OPTIONS.find(item => item.id === row.type)!.factor *
-    CAPACITY_OPTIONS.find(item => item.id === row.capacity)!.factor, 0);
+    config.equipmentFactors[row.type] * config.capacityFactors[row.capacity], 0);
   const hours = baseHours * (technicians === 1 ? r.singleTechnicianFactor : 1);
   const days = equipmentCount ? Math.max(0.5, Math.ceil(hours / 8 * 2) / 2) : 0;
   const billedHours = equipmentCount ? Math.max(hours, r.minimumHours) : 0;
@@ -49,8 +53,8 @@ export function estimate(state: EstimatorState) {
 
 export interface ContactDetails { company: string; name: string; phone: string; city: string }
 
-export function requestText(state: EstimatorState, contact: ContactDetails) {
-  const result = estimate(state);
+export function requestText(state: EstimatorState, contact: ContactDetails, config: EstimatorConfig = DEFAULT_ESTIMATOR_CONFIG) {
+  const result = estimate(state, config);
   if (!result.equipmentCount) return '';
   const support = [state.scaffold && `${state.scaffold} andamio(s) de 6 m`, state.scissor && `${state.scissor} plataforma(s) tipo tijera`, state.manlift && `${state.manlift} manlift`].filter(Boolean).join(', ') || 'Ninguno';
   return [

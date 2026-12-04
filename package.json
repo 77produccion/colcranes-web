@@ -13,7 +13,7 @@
     "optimize:critical": "node scripts/optimize-critical-media.mjs",
     "check": "astro check",
     "check:estimator": "node scripts/check-estimator.mjs",
-    "check:contacts": "node --test tests/contact-api.test.mjs",
+    "check:contacts": "node --test tests/contact-api.test.mjs tests/estimator-api.test.mjs tests/cop-input.test.mjs",
     "check:contacts:browser": "node scripts/check-contact-browser.mjs",
     "optimize:videos": "node scripts/optimize-media.mjs videos",
     "check:media": "node scripts/check-media.mjs",

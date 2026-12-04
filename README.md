@@ -26,17 +26,17 @@ Las imágenes publicadas se encuentran en `public/images`. El archivo resultante
 ## Estimador de servicio
 
 - Ruta nativa: `/estimador`, enlazada desde Servicios, menú y footer; se despliega con el resto del sitio, sin WordPress ni iframe.
-- Opciones y tarifas: `src/data/estimator.ts`. Cálculos y mensaje: `src/utils/estimator.ts`. Interfaz: `src/components/ServiceEstimator.astro`, `src/scripts/estimator.ts` y `src/styles/estimator.css`.
+- Opciones: `src/data/estimator.ts`. Tarifas y valores iniciales: `src/data/estimator-config.mjs`; la configuración vigente se publica desde `/admin` y se guarda en Redis. Cálculos y mensaje: `src/utils/estimator.ts`. Interfaz pública: `src/components/ServiceEstimator.astro`, `src/scripts/estimator.ts` y `src/styles/estimator.css`.
 - Conserva los supuestos del HTML original del 10 de noviembre de 2026. Confirmar con Presupuestos antes de publicar: andamios y coordinación de alturas tienen valor pendiente y se indican como excluidos del rango.
 - Las solicitudes se preparan para WhatsApp de ventas y `soporte.ventas@colcranes.com`; el usuario debe enviarlas. No hay almacenamiento ni envío automático del formulario.
 - Las tarifas se calculan en el navegador y son inspeccionables, aunque no hay controles públicos para editarlas. No son información confidencial.
-- `npm run check:estimator` verifica 288 combinaciones contra una referencia validada. Si existe el archivo local `docs/estimador-colcranes.html`, también compara directamente sus resultados. Los cambios intencionales de tarifas requieren actualizar la referencia de pruebas.
+- `npm run check:estimator` verifica 288 combinaciones contra una referencia validada. Si existe el archivo local `docs/estimador-colcranes.html`, también compara directamente sus resultados. Publicar tarifas desde el panel no cambia esa referencia; modificar los valores iniciales en el código requiere actualizarla con una nueva referencia validada.
 - Para pruebas de interacción, accesibilidad y capturas responsivas: ejecutar `npm run preview -- --host 127.0.0.1 --port 4322` y luego `npm run check:estimator -- --browser` (Chrome instalado). Las capturas se guardan en `.astro/estimator/`.
 
 ## Contactos y administración
 
 - Acceso al estimador desde una subsección en Inicio/Servicios y un botón flotante a la derecha. WhatsApp conserva su posición a la izquierda.
-- Panel privado `/admin`: teléfonos de ventas, soporte, atención al cliente y sedes; correos comercial, selección, protección de datos y estimador. Actualiza textos, enlaces y destinatarios sin commits ni nuevos despliegues tras su activación. El acceso permite mostrar u ocultar la contraseña.
+- Panel privado `/admin` con sidebar: Contacto → Teléfonos/Correos y Estimador → Tarifas/Horas y factores/Márgenes. Permite mostrar u ocultar la contraseña. Los borradores de tarifas se comparan en una simulación y solo afectan la web al publicar; se puede restaurar la versión anterior y se impiden sobrescrituras de revisiones antiguas. No hay editor de fórmulas ni código.
 - Requiere conectar Upstash Redis y configurar cuatro variables privadas en Vercel. Instrucciones de activación, seguridad y limitaciones del respaldo estático en [ADMINISTRACION.md](ADMINISTRACION.md).
 - Pruebas: `npm run check:contacts` y, con el servidor de desarrollo activo y Chrome instalado, `npm run check:contacts:browser`. No usan datos reales de producción.
 

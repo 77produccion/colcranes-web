@@ -3,6 +3,7 @@ import '../styles/global.css';
 import '../styles/fonts.css';
 import { PHONE_FIELDS } from '../data/phones.mjs';
 import { EMAIL_FIELDS } from '../data/emails.mjs';
+import AdminEstimator from '../components/AdminEstimator.astro';
 ---
 <!doctype html>
 <html lang="es">
@@ -11,7 +12,7 @@ import { EMAIL_FIELDS } from '../data/emails.mjs';
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="description" content="Acceso privado para administrar los teléfonos y correos de contacto de COLCRANES." />
-    <title>Administrar contactos | COLCRANES</title>
+    <title>Administración | COLCRANES</title>
     <link rel="icon" href="/favicon.ico" sizes="any" />
   </head>
   <body class="contact-admin" data-admin-view="login">
@@ -20,6 +21,22 @@ import { EMAIL_FIELDS } from '../data/emails.mjs';
       <a href="/">Volver al sitio</a>
     </header>
     <main class="admin-main" id="contenido">
+      <aside class="admin-sidebar" id="admin-sidebar" hidden aria-label="Administración">
+        <p class="admin-sidebar__title">Administración</p>
+        <nav aria-label="Secciones del administrador">
+          <details open><summary>Contacto</summary><div class="admin-sidebar__links">
+            <button type="button" data-admin-section="phones" aria-controls="admin-phones" aria-current="page">Teléfonos</button>
+            <button type="button" data-admin-section="emails" aria-controls="admin-emails">Correos electrónicos</button>
+          </div></details>
+          <details open><summary>Estimador</summary><div class="admin-sidebar__links">
+            <button type="button" data-admin-section="estimator" data-rate-view="costs" aria-controls="admin-estimator">Tarifas</button>
+            <button type="button" data-admin-section="estimator" data-rate-view="factors" aria-controls="admin-estimator">Horas y factores</button>
+            <button type="button" data-admin-section="estimator" data-rate-view="margins" aria-controls="admin-estimator">Márgenes</button>
+          </div></details>
+        </nav>
+        <button class="admin-logout" id="admin-logout" type="button">Cerrar sesión</button>
+      </aside>
+      <div class="admin-content">
       <h1 id="admin-title">Iniciar sesión</h1>
       <p id="admin-status" class="admin-status" role="status" aria-live="polite">Comprobando el acceso…</p>
       <noscript>Active JavaScript para iniciar sesión y administrar los teléfonos.</noscript>
@@ -36,12 +53,11 @@ import { EMAIL_FIELDS } from '../data/emails.mjs';
         </div>
         <button type="submit" class="admin-primary">Iniciar sesión</button>
       </form>
-      <section id="admin-editor" hidden aria-label="Editar teléfonos y correos">
+      <section id="admin-editor" hidden aria-label="Configuración del sitio">
         <div class="admin-toolbar">
-          <p id="admin-updated"></p>
-          <button class="admin-logout" id="admin-logout" type="button">Cerrar sesión</button>
+          <p id="admin-updated" data-contact-updated></p>
         </div>
-        <form id="admin-phones">
+        <form id="admin-phones" data-admin-panel="phones">
           <fieldset class="admin-fields">
             <legend>Teléfonos</legend>
             <p class="admin-hint">Incluya el código del país. Ejemplo: +57 315 629 3396.</p>
@@ -55,6 +71,12 @@ import { EMAIL_FIELDS } from '../data/emails.mjs';
               ))}
             </div>
           </fieldset>
+          <div class="admin-actions">
+            <button class="admin-primary" type="submit">Guardar teléfonos</button>
+            <button class="admin-reset" type="button" data-contact-reset="phones">Descartar cambios</button>
+          </div>
+        </form>
+        <form id="admin-emails" data-admin-panel="emails" hidden>
           <fieldset class="admin-fields admin-fields--emails">
             <legend>Correos electrónicos</legend>
             <div class="admin-grid">
@@ -67,11 +89,13 @@ import { EMAIL_FIELDS } from '../data/emails.mjs';
             </div>
           </fieldset>
           <div class="admin-actions">
-            <button class="admin-primary" type="submit">Guardar cambios</button>
-            <button class="admin-reset" type="button" id="admin-reset">Descartar cambios</button>
+            <button class="admin-primary" type="submit">Guardar correos</button>
+            <button class="admin-reset" type="button" data-contact-reset="emails">Descartar cambios</button>
           </div>
         </form>
+        <AdminEstimator />
       </section>
+      </div>
     </main>
     <script>
       import '../scripts/contact-admin';
@@ -79,13 +103,24 @@ import { EMAIL_FIELDS } from '../data/emails.mjs';
   </body>
 </html>
 
-<style>
+<style is:global>
   .contact-admin { background: #f4f6fa; min-height: 100svh; display: grid; grid-template-rows: auto 1fr; color: #252941; }
   .admin-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.5rem clamp(1.25rem, 4vw, 3rem); color: var(--navy); }
   .admin-header img { display: block; object-fit: contain; height: auto; }
   .admin-header > a:last-child { font-size: .95rem; padding: .65rem .85rem; border-radius: .75rem; }
   .admin-header > a:last-child:hover { background: #e9ecf5; }
-  .admin-main { width: min(60rem, calc(100% - 2.5rem)); align-self: start; margin: 2rem auto 4rem; }
+  .admin-main { width: min(90rem, calc(100% - 3rem)); align-self: start; margin: 1rem auto 4rem; }
+  .contact-admin[data-admin-view="editor"] .admin-main { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: clamp(1.5rem, 3vw, 3rem); }
+  .admin-content { min-width: 0; }
+  .admin-sidebar { position: sticky; top: 1.5rem; align-self: start; }
+  .admin-sidebar__title { margin: .25rem 0 1.5rem; font: 600 1.2rem var(--font-display); }
+  .admin-sidebar details { margin-bottom: 1rem; }
+  .admin-sidebar summary { min-height: 44px; padding: .6rem .5rem; cursor: pointer; color: #343b56; font-weight: 600; }
+  .admin-sidebar__links { display: grid; gap: .25rem; padding-left: .5rem; }
+  .admin-sidebar__links button { min-height: 44px; width: 100%; text-align: left; padding: .65rem .85rem; border: 0; border-radius: .65rem; background: transparent; color: #49536d; font: 400 .95rem var(--font-body); cursor: pointer; }
+  .admin-sidebar__links button:hover { background: #e9edf8; }
+  .admin-sidebar__links button[aria-current="page"] { background: #e4e7f7; color: var(--navy); font-weight: 600; }
+  .admin-sidebar .admin-logout { margin-top: 1.5rem; }
   .admin-main h1 { margin: 0 0 1.5rem; color: #252941; font: 600 clamp(1.8rem, 4vw, 2.3rem)/1.2 var(--font-display); letter-spacing: -.035em; }
   .contact-admin[data-admin-view="login"] .admin-main { width: min(26rem, calc(100% - 2.5rem)); align-self: center; margin: 2rem auto 6rem; padding: clamp(1.5rem, 5vw, 2.5rem); background: white; border: 1px solid #e4e7f0; border-radius: 1.5rem; box-shadow: 0 10px 40px rgb(35 43 77 / 5%); }
   .admin-status { margin: 0 0 1.25rem; padding: .85rem 1rem; background: #e9edf8; border-radius: .75rem; font-size: .94rem; line-height: 1.5; overflow-wrap: anywhere; }
@@ -110,12 +145,13 @@ import { EMAIL_FIELDS } from '../data/emails.mjs';
   .admin-logout:hover, .admin-reset:hover { background: #e9edf8; }
   .admin-fields { min-width: 0; margin: 0; border: 1px solid #e4e7f0; border-radius: 1.25rem; background: white; padding: clamp(1.25rem, 3vw, 2rem); }
   .admin-fields legend { float: left; width: 100%; color: #252941; font: 600 1.3rem/1.4 var(--font-display); padding: 0; margin-bottom: 1rem; }
-  .admin-fields--emails { margin-top: 1.5rem; }
+  .admin-fields--emails { margin-top: 0; }
   .admin-hint { clear: both; color: #57617a; font-size: .94rem; margin: 0 0 1.5rem; }
   .admin-grid { clear: both; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; }
   .admin-grid small { color: #57617a; font-size: .85rem; line-height: 1.4; }
   .admin-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: 1.5rem; }
   .admin-main :disabled { opacity: .6; cursor: wait; }
   [hidden] { display: none !important; }
+  @media (max-width: 760px) { .contact-admin[data-admin-view="editor"] .admin-main { grid-template-columns: minmax(0, 1fr); width: calc(100% - 2rem); } .admin-sidebar { position: static; border-bottom: 1px solid #d9deee; padding-bottom: 1rem; } .admin-sidebar nav { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; } .admin-sidebar__title { display: none; } .admin-sidebar details { margin: 0; } .admin-sidebar .admin-logout { margin-top: .75rem; } }
   @media (max-width: 600px) { .admin-grid { grid-template-columns: minmax(0, 1fr); } .admin-header img { width: 130px; } .admin-header > a:last-child { font-size: .85rem; } .admin-actions .admin-primary { flex: 1; } }
 </style>

@@ -20,6 +20,9 @@ function load(file) {
 }
 const { estimate, requestText } = load('src/utils/estimator.ts');
 const { INITIAL_STATE } = load('src/data/estimator.ts');
+const { DEFAULT_ESTIMATOR_CONFIG, validateEstimatorConfig } = load('src/data/estimator-config.mjs');
+const { DEFAULT_PHONES } = load('src/data/phones.mjs');
+const { DEFAULT_EMAILS } = load('src/data/emails.mjs');
 
 const element = () => ({ innerHTML: '', textContent: '', value: '', addEventListener() {}, querySelectorAll: () => [] });
 // docs/ is a local, gitignored archive. The checked-in digest also verifies clean clones.
@@ -57,6 +60,18 @@ assert.equal(estimate(INITIAL_STATE).high, 930000);
 const text = requestText({ ...INITIAL_STATE, heights: true, scaffold: 1 }, { company: '<Empresa & Cía.>', name: 'María', phone: '+57 300', city: 'Bogotá' });
 assert.ok(text.includes('No incluido en el rango: coordinador de alturas y andamios'));
 assert.ok(text.includes('Empresa: <Empresa & Cía.>'));
+const revised = structuredClone(DEFAULT_ESTIMATOR_CONFIG);
+revised.rates.technicianHour = 60000;
+assert.equal(estimate(INITIAL_STATE, revised).low, 950000);
+assert.equal(estimate(INITIAL_STATE, revised).high, 1210000);
+assert.ok(requestText(INITIAL_STATE, { company: '', name: '', phone: '', city: '' }, revised).includes('950.000'));
+revised.rates.heightsHour = 50000;
+revised.rates.scaffoldDay = 75000;
+assert.equal(estimate({ ...INITIAL_STATE, heights: true, scaffold: 1 }, revised).pending.length, 0);
+revised.scheduleFactors.noc = 1.6;
+assert.ok(estimate({ ...INITIAL_STATE, schedule: 'noc' }, revised).schedule.name.includes('+60 %'));
+validateEstimatorConfig(revised);
+assert.equal(estimate(INITIAL_STATE).low, 730000, 'Draft calculations must not mutate the published defaults.');
 console.log(`${cases} combinations match the original HTML; empty estimate and request exclusions verified.`);
 
 if (process.argv.includes('--browser')) {
@@ -65,6 +80,8 @@ if (process.argv.includes('--browser')) {
   mkdirSync('.astro/estimator', { recursive: true });
   try {
     const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+    await context.route('**/api/estimator', route => route.fulfill({ json: { config: DEFAULT_ESTIMATOR_CONFIG, revision: 'initial', updatedAt: null, configured: true, hasPrevious: false } }));
+    await context.route('**/api/phones', route => route.fulfill({ json: { phones: DEFAULT_PHONES, emails: DEFAULT_EMAILS, configured: true, updatedAt: null } }));
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));

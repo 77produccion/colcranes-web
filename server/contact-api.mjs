@@ -9,8 +9,8 @@ function json(data, status = 200, headers = {}) {
   } });
 }
 
-async function body(request) {
-  if (Number(request.headers.get('content-length')) > 4096) throw new Error('Solicitud demasiado grande.');
+export async function readJSONBody(request, limit = 4096) {
+  if (Number(request.headers.get('content-length')) > limit) throw new Error('Solicitud demasiado grande.');
   const reader = request.body?.getReader();
   if (!reader) throw new Error('Faltan datos.');
   let size = 0;
@@ -19,7 +19,7 @@ async function body(request) {
     const { done, value } = await reader.read();
     if (done) break;
     size += value.byteLength;
-    if (size > 4096) { await reader.cancel(); throw new Error('Solicitud demasiado grande.'); }
+    if (size > limit) { await reader.cancel(); throw new Error('Solicitud demasiado grande.'); }
     chunks.push(Buffer.from(value));
   }
   return JSON.parse(Buffer.concat(chunks).toString('utf8'));
@@ -34,9 +34,10 @@ export async function phonesAPI(request) {
     let phones;
     let emails;
     try {
-      const data = await body(request);
+      const data = await readJSONBody(request);
       if (Object.keys(data).some(key => !['phones', 'emails'].includes(key))) throw new Error('Campos no permitidos.');
-      phones = validatePhones(data.phones);
+      if (data.phones === undefined && data.emails === undefined) throw new Error('Faltan contactos.');
+      if (data.phones !== undefined) phones = validatePhones(data.phones);
       if (data.emails !== undefined) emails = validateEmails(data.emails);
     }
     catch { return json({ error: 'Revise los teléfonos y correos: use números internacionales y una dirección válida por campo.' }, 400); }
@@ -55,7 +56,7 @@ export async function sessionAPI(request) {
     if (!adminConfigured()) return json({ error: 'El administrador debe configurar el acceso y el almacenamiento en Vercel.' }, 503);
     if (!await loginAllowed(request)) return json({ error: 'Demasiados intentos. Espere 15 minutos antes de volver a intentar.' }, 429, { 'Retry-After': '900' });
     let password;
-    try { password = (await body(request)).password; }
+    try { password = (await readJSONBody(request)).password; }
     catch { return json({ error: 'Solicitud no válida.' }, 400); }
     if (!passwordMatches(password)) return json({ error: 'Contraseña incorrecta.' }, 401);
     return json({ authenticated: true }, 200, { 'Set-Cookie': sessionCookie(request) });

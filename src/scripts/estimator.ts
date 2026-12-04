@@ -1,6 +1,7 @@
 import { INITIAL_STATE, type EstimatorState, type EquipmentRow } from '../data/estimator';
 import { phoneUrl, emailUrl } from './contact-phones';
 import { boundedInteger, estimate, money, requestText } from '../utils/estimator';
+import { DEFAULT_ESTIMATOR_CONFIG, validateEstimatorConfig, scheduleName } from '../data/estimator-config.mjs';
 
 export function initEstimator(root: HTMLElement) {
   const find = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
@@ -15,6 +16,11 @@ export function initEstimator(root: HTMLElement) {
   const fallback = find<HTMLTextAreaElement>('[data-fallback]');
   let state: EstimatorState = structuredClone(INITIAL_STATE);
   let message = '';
+  let config = structuredClone(DEFAULT_ESTIMATOR_CONFIG);
+  let pricingReady = false;
+  let pricingRequest = 0;
+  const pricingStatus = find('[data-pricing-status]');
+  const retry = find<HTMLButtonElement>('[data-pricing-retry]');
 
   function readState() {
     const values = new FormData(form);
@@ -40,8 +46,8 @@ export function initEstimator(root: HTMLElement) {
 
   function updateLinks() {
     const contact = readState();
-    const valid = form.checkValidity() && state.rows.some(row => row.quantity > 0);
-    message = valid ? requestText(state, contact) : '';
+    const valid = pricingReady && form.checkValidity() && state.rows.some(row => row.quantity > 0);
+    message = valid ? requestText(state, contact, config) : '';
     for (const anchor of [wa, email]) {
       if (valid) anchor.removeAttribute('aria-disabled');
       else { anchor.setAttribute('aria-disabled', 'true'); anchor.removeAttribute('href'); }
@@ -69,7 +75,8 @@ export function initEstimator(root: HTMLElement) {
 
   function update() {
     updateLinks();
-    const result = estimate(state);
+    if (!pricingReady) return;
+    const result = estimate(state, config);
     const range = find('[data-range]');
     if (!form.checkValidity() || !result.equipmentCount) {
       range.textContent = 'Revise las cantidades';
@@ -110,7 +117,37 @@ export function initEstimator(root: HTMLElement) {
     });
   }
 
-  controls.disabled = false;
+  async function loadPricing() {
+    const currentRequest = ++pricingRequest;
+    retry.hidden = true;
+    pricingStatus.textContent = 'Cargando tarifas…';
+    try {
+      const response = await fetch('/api/estimator', { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+      if (!response.ok) throw new Error('Tarifas no disponibles');
+      const data = await response.json();
+      if (currentRequest !== pricingRequest) return;
+      if (!data.configured) throw new Error('Almacenamiento de tarifas no configurado');
+      config = validateEstimatorConfig(data.config);
+      pricingReady = true;
+      controls.disabled = false;
+      pricingStatus.textContent = '';
+      root.querySelectorAll<HTMLOptionElement>('select[name="schedule"] option').forEach(option => {
+        const id = option.value as keyof typeof config.scheduleFactors;
+        option.textContent = scheduleName(option.textContent || '', config.scheduleFactors[id]);
+      });
+      root.querySelectorAll<HTMLElement>('[data-rate-pending]').forEach(note => {
+        const key = note.dataset.ratePending as 'heightsHour' | 'scaffoldDay';
+        note.hidden = config.rates[key] > 0;
+      });
+      update();
+    } catch {
+      if (currentRequest !== pricingRequest) return;
+      pricingStatus.textContent = pricingReady ? 'No pudimos comprobar si hay tarifas nuevas. Se conserva la última versión cargada.' : 'No pudimos cargar las tarifas. Reintente o comuníquese con COLCRANES.';
+      retry.hidden = false;
+    }
+  }
+  retry.addEventListener('click', () => { void loadPricing(); });
+  window.addEventListener('focus', () => { void loadPricing(); });
   form.addEventListener('submit', event => event.preventDefault());
   form.addEventListener('input', update);
   form.addEventListener('change', update);
@@ -147,4 +184,5 @@ export function initEstimator(root: HTMLElement) {
     }
   });
   update();
+  void loadPricing();
 }

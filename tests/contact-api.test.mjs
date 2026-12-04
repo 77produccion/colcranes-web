@@ -119,8 +119,12 @@ test('contact directory, authentication and persistence', async t => {
       const emails = { commercial: 'ventas@example.com', careers: 'talento@example.com', privacy: 'datos@example.com', estimator: 'estimador@example.com' };
       assert.equal((await phonesAPI(request('/api/phones', 'PUT', { phones: existingPhones, emails }, cookie))).status, 200);
       assert.deepEqual((await (await phonesAPI(request('/api/phones'))).json()).emails, emails);
+      assert.equal((await phonesAPI(request('/api/phones', 'PUT', { emails: { ...emails, commercial: 'nuevo@example.com' } }, cookie))).status, 200);
+      const emailOnly = await (await phonesAPI(request('/api/phones'))).json();
+      assert.deepEqual(emailOnly.phones, existingPhones);
+      assert.equal(emailOnly.emails.commercial, 'nuevo@example.com');
       assert.equal((await phonesAPI(request('/api/phones', 'PUT', { phones: existingPhones }, cookie))).status, 200);
-      assert.deepEqual((await (await phonesAPI(request('/api/phones'))).json()).emails, emails);
+      assert.deepEqual((await (await phonesAPI(request('/api/phones'))).json()).emails, emailOnly.emails);
       assert.equal(normalizeEmail(' ventas+web@EXAMPLE.COM '), 'ventas+web@example.com');
       for (const invalid of ['x@y', 'x@y..com', 'x@y.com?bcc=z@evil.com', 'x%0abcc@y.com', 'x@y.com\r\nBcc: z@evil.com', 'a@b.com,c@d.com']) assert.equal(normalizeEmail(invalid), null);
       assert.throws(() => validateEmails({ ...emails, other: 'a@b.com' }));
